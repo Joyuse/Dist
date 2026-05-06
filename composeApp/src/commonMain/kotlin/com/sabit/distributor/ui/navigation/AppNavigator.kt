@@ -55,7 +55,7 @@ fun AppNavigator(container: AppContainer) {
 
         Screen.Catalog -> CatalogScreen(
             vm = catalogVm,
-            onOpenOrder = { screen = Screen.Order }
+            onGoToOrder = { screen = Screen.Order },
         )
 
         Screen.Order -> OrderScreen(
