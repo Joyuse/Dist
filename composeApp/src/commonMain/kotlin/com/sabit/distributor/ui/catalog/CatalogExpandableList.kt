@@ -123,16 +123,20 @@ private fun RenderRow(
         is CatalogRow.Group -> GroupHeader(row = row, onToggle = { onToggleGroup(row.id) })
         is CatalogRow.Product -> {
             val qty = qtyById[row.id]
+            val current = qty.amount()
+            val max = maxQtyValue(row.isWeight, row.quantity)
+            val step = stepFor(row.isWeight)
+            val canIncrement = current + step <= max
+
             ProductRow(
                 row = row,
                 qty = qty,
+                canIncrement = canIncrement,
                 onIncrement = {
-                    val step = stepFor(row.isWeight)
-                    onSetQty(row.id, row.isWeight, qty.amount() + step)
+                    onSetQty(row.id, row.isWeight, (current + step).coerceAtMost(max))
                 },
                 onDecrement = {
-                    val step = stepFor(row.isWeight)
-                    onSetQty(row.id, row.isWeight, (qty.amount() - step).coerceAtLeast(0))
+                    onSetQty(row.id, row.isWeight, (current - step).coerceAtLeast(0))
                 }
             )
         }
@@ -186,6 +190,7 @@ private fun GroupHeader(
 private fun ProductRow(
     row: CatalogRow.Product,
     qty: Qty?,
+    canIncrement: Boolean,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit
 ) {
@@ -201,13 +206,13 @@ private fun ProductRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        ProductThumb(rawUrl = row.image, size = 72.dp)
+        ProductThumb(rawUrl = row.image, size = 88.dp)
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            // Верх: название (до 2 строк)
+            // Название (до 2 строк)
             Text(
                 text = row.name,
                 style = MaterialTheme.typography.bodyMedium,
@@ -216,20 +221,33 @@ private fun ProductRow(
                 overflow = TextOverflow.Ellipsis
             )
 
-            // Низ: единица слева, степпер справа
+            // Цена за единицу
+            Text(
+                text = priceLabel(row.price, row.isWeight),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            // Остаток
+            Text(
+                text = stockLabel(row.quantity, row.isWeight),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            )
+
+            // Степпер на всю ширину снизу
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = unitLabel(row.isWeight),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.weight(1f)
-                )
                 QtyStepper(
                     qtyLabel = qty.label(),
                     canDecrement = qty.amount() > 0,
+                    canIncrement = canIncrement,
                     onDecrement = onDecrement,
                     onIncrement = onIncrement
                 )

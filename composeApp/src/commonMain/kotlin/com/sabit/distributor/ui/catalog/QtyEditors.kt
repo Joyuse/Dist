@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 fun QtyStepper(
     qtyLabel: String,
     canDecrement: Boolean,
+    canIncrement: Boolean,
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
     modifier: Modifier = Modifier
@@ -44,11 +45,7 @@ fun QtyStepper(
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
         ) {
-            Text(
-                text = "−",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Text("−", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
 
         Text(
@@ -61,6 +58,7 @@ fun QtyStepper(
 
         FilledIconButton(
             onClick = onIncrement,
+            enabled = canIncrement,
             shape = CircleShape,
             modifier = Modifier.size(36.dp),
             colors = IconButtonDefaults.filledIconButtonColors(
@@ -68,11 +66,7 @@ fun QtyStepper(
                 contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
-            Text(
-                text = "+",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Text("+", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
     }
 }

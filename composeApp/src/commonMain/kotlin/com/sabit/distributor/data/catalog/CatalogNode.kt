@@ -22,6 +22,8 @@ sealed interface CatalogRow {
         val name: String,
         val isWeight: Boolean,
         val image: String?,
+        val price: Double,
+        val quantity: Double,
         override val level: Int
     ) : CatalogRow
 }
@@ -71,6 +73,8 @@ fun flattenForUi(
                 name = i.name,
                 isWeight = i.isWeight,
                 image = i.image,
+                price = i.price,
+                quantity = i.quantity,
                 level = level
             )
         }

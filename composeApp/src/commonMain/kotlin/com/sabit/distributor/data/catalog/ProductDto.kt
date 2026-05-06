@@ -21,4 +21,12 @@ data class ProductDto(
     @SerialName("deleted")
     @Serializable(with = BoolFlexibleSerializer::class)
     val deleted: Boolean,
+
+    @SerialName("price")
+    @Serializable(with = DoubleFlexibleSerializer::class)
+    val price: Double = 0.0,
+
+    @SerialName("quantity")
+    @Serializable(with = DoubleFlexibleSerializer::class)
+    val quantity: Double = 0.0,
 )
