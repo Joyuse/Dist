@@ -16,10 +16,6 @@ import okio.Path.Companion.toPath
 
 private const val DATASTORE_FILE = "distributor_prefs.preferences_pb"
 
-/**
- * Контекст приложения, который нужно проинициализировать в Application/MainActivity
- * перед первым обращением к TokenStorage.
- */
 object AndroidTokenStorageInitializer {
     @Volatile
     internal var appContext: Context? = null
@@ -30,6 +26,7 @@ object AndroidTokenStorageInitializer {
 }
 
 private val tokenKey = stringPreferencesKey("bearer_token")
+private val customerGuidKey = stringPreferencesKey("customer_guid")
 
 private class AndroidTokenStorage(context: Context) : TokenStorage {
 
@@ -52,6 +49,17 @@ private class AndroidTokenStorage(context: Context) : TokenStorage {
 
     override suspend fun clear() {
         dataStore.edit { it.remove(tokenKey) }
+    }
+
+    override suspend fun getCustomerGuid(): String? =
+        dataStore.data.map { it[customerGuidKey] }.first()
+
+    override suspend fun saveCustomerGuid(guid: String) {
+        dataStore.edit { it[customerGuidKey] = guid }
+    }
+
+    override suspend fun clearCustomerGuid() {
+        dataStore.edit { it.remove(customerGuidKey) }
     }
 }
 

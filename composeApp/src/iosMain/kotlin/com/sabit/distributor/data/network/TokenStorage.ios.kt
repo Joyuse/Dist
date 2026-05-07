@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import platform.Foundation.NSUserDefaults
 
 private const val TOKEN_KEY = "bearer_token"
+private const val CUSTOMER_GUID_KEY = "customer_guid"
 
 private class IosTokenStorage : TokenStorage {
 
@@ -26,6 +27,19 @@ private class IosTokenStorage : TokenStorage {
         defaults.removeObjectForKey(TOKEN_KEY)
         defaults.synchronize()
         _token.value = null
+    }
+
+    override suspend fun getCustomerGuid(): String? =
+        defaults.stringForKey(CUSTOMER_GUID_KEY)
+
+    override suspend fun saveCustomerGuid(guid: String) {
+        defaults.setObject(guid, CUSTOMER_GUID_KEY)
+        defaults.synchronize()
+    }
+
+    override suspend fun clearCustomerGuid() {
+        defaults.removeObjectForKey(CUSTOMER_GUID_KEY)
+        defaults.synchronize()
     }
 }
 

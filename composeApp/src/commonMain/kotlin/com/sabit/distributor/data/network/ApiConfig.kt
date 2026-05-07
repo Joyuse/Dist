@@ -2,6 +2,7 @@ package com.sabit.distributor.data.network
 
 object ApiConfig {
     const val BASE_URL = "http://192.168.88.54:81"
+    const val DEV_CUSTOMER_GUID = "551ae162-05af-4c6b-920d-c5d57c9a81c8"
     const val API_PATH = "/api"
 
     // эндпоинты

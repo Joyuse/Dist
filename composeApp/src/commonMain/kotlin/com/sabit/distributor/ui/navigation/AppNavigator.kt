@@ -2,11 +2,11 @@ package com.sabit.distributor.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
 import com.sabit.distributor.di.AppContainer
 import com.sabit.distributor.ui.catalog.CatalogScreen
 import com.sabit.distributor.ui.login.LoginScreen
@@ -29,11 +29,11 @@ sealed interface Screen {
 fun AppNavigator(container: AppContainer) {
     var screen by remember { mutableStateOf<Screen>(Screen.Splash) }
 
-    // Создаём ViewModel'и один раз на всё время жизни навигатора.
-    // CatalogViewModel живёт долго, потому что qty (заказ) собирается в нём.
     val loginVm = remember { LoginViewModel(container.authRepository) }
     val catalogVm = remember { CatalogViewModel(container.catalogRepository) }
-    val orderVm = remember { OrderViewModel(container.orderRepository) }
+    val orderVm = remember {
+        OrderViewModel(container.orderRepository, container.authRepository)
+    }
 
     when (screen) {
         Screen.Splash -> SplashScreen(
@@ -43,7 +43,6 @@ fun AppNavigator(container: AppContainer) {
         )
 
         Screen.Login -> {
-            // Когда LoginViewModel сообщит, что пользователь авторизован — переходим в каталог.
             val state by loginVm.state.collectAsState()
             LaunchedEffect(state.authorized) {
                 if (state.authorized) {
@@ -55,18 +54,21 @@ fun AppNavigator(container: AppContainer) {
 
         Screen.Catalog -> CatalogScreen(
             vm = catalogVm,
-            onGoToOrder = { screen = Screen.Order },
+            onGoToOrder = {
+                // Перед переходом — подготавливаем заказ из текущего состояния каталога.
+                val cat = catalogVm.state.value
+                orderVm.prepareFrom(cat.items, cat.qtyById)
+                screen = Screen.Order
+            }
         )
 
         Screen.Order -> OrderScreen(
-            catalogVm = catalogVm,
-            orderVm = orderVm,
+            vm = orderVm,
             onBack = { screen = Screen.Catalog },
-            onOrderSubmitted = { screen = Screen.OrderStatus }
+            onSubmitted = { screen = Screen.OrderStatus }
         )
 
         Screen.OrderStatus -> OrderStatusScreen(
-            orderVm = orderVm,
             onBackToCatalog = {
                 catalogVm.clearOrder()
                 orderVm.reset()

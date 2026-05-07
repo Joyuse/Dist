@@ -26,17 +26,20 @@ data class LoginQrRequest(@SerialName("qr") val qr: String)
 data class LoginQrResponse(@SerialName("token") val token: String)
 
 @Serializable
-data class OrderItemDto(
-    @SerialName("productId") val productId: String,
-    @SerialName("isWeight") val isWeight: Boolean,
-    @SerialName("qty") val qty: Int   // штуки или граммы
+data class OrderRequest(
+    @SerialName("guid") val guid: String,
+    @SerialName("date") val date: String,
+    @SerialName("customer") val customer: String,
+    @SerialName("comment") val comment: String,
+    @SerialName("products") val products: List<OrderProductDto>
 )
 
 @Serializable
-data class OrderRequest(
-    @SerialName("items") val items: List<OrderItemDto>
+data class OrderProductDto(
+    @SerialName("guid") val guid: String,
+    @SerialName("count") val count: Double,
+    @SerialName("price") val price: Double
 )
-
 @Serializable
 data class OrderResponse(
     @SerialName("orderId") val orderId: String,
@@ -65,11 +68,12 @@ class ApiService(private val client: HttpClient) {
         client.get(url(ApiConfig.EP_PRODUCTS)).body()
     }
 
-    suspend fun submitOrder(request: OrderRequest): OrderResponse = safeCall {
+    suspend fun submitOrder(request: OrderRequest): Unit = safeCall {
         client.post(url(ApiConfig.EP_ORDERS)) {
             contentType(ContentType.Application.Json)
             setBody(request)
-        }.body()
+        }
+        // тело не читаем — на успех приходит пустой 200, на ошибку safeCall сам бросит NetworkException
     }
 
     suspend fun getOrderStatus(orderId: String): OrderStatusDto = safeCall {
